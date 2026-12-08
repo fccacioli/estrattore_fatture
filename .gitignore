@@ -1,0 +1,9 @@
+# Segreti: la chiave API non deve MAI finire online
+.env
+
+# Ambiente virtuale: si ricrea con requirements.txt, non va caricato
+venv/
+
+# File generati automaticamente
+__pycache__/
+fatture_estratte.xlsx
