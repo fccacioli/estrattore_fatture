@@ -13,7 +13,11 @@ from openpyxl.styles import Font, PatternFill
 
 # --- IMPOSTAZIONI ---
 load_dotenv()
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+client = genai.Client(
+    api_key=os.getenv("GEMINI_API_KEY"),
+    # Se un modello non risponde entro 30 secondi, smettiamo di aspettarlo
+    http_options=types.HttpOptions(timeout=30_000),  # in millisecondi
+)
 # Modelli da usare in ordine: il primo e' il principale, gli altri sono di riserva
 MODELLI = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
 CARTELLA_FATTURE = Path("fatture")
@@ -73,6 +77,10 @@ def estrai_dati(testo):
                           f"provo il modello successivo...")
                 else:
                     raise  # altri errori (es. chiave sbagliata): inutile insistere
+            except Exception as errore:
+                # Timeout, problemi di rete, risposta non valida: passa al prossimo
+                print(f"  {modello} non risponde ({type(errore).__name__}), "
+                      f"provo il modello successivo...")
 
         # Se arriviamo qui, nessun modello ha risposto in questo giro
         if giro == 4:
